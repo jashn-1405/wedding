@@ -232,7 +232,7 @@ form .btn{background:linear-gradient(#c81e44,#93102d);border:1.5px solid var(--g
       <h2>فرم اعلام حضور</h2>
       <p>حضورتان مایهٔ شادی ماست<br>لطفاً حضور خود را اعلام بفرمایید</p>
       <label class="f">نام و نام خانوادگی<input type="text" name="n" placeholder="نام خود را بنویسید" required autocomplete="name"></label>
-      <label class="f">تعداد نفرات<select name="c"><option>۱</option><option>۲</option><option>۳</option><option>۴</option><option>۵</option><option>۶</option><option>۷</option><option>۸</option></select></label>
+      <label class="f">تعداد نفرات<input type="text" name="c" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="مثلاً ۴"></label>
       <fieldset><label><input type="radio" name="s" value="y" checked>با کمال میل حضور پیدا می‌کنم</label><label><input type="radio" name="s" value="n">متأسفانه توفیق حضور ندارم</label></fieldset>
       <button class="btn">ثبت اعلام حضور</button><p class="ok">سپاسگزاریم، پاسخ شما ثبت شد</p>
     </form>
@@ -306,8 +306,12 @@ const HALL='35.743383,51.594906';
 $('#gmap').href='https://www.google.com/maps/dir/?api=1&destination='+HALL;
 $('#nmap').href='https://neshan.org/maps/routing/car/destination/'+HALL+'/poi_hash/029dfc55c704609ee734f42275b4bc86';
 $('#copy').onclick=async()=>{const t=CARD.hall+'، '+CARD.address,l=$('#copy span');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}l.textContent='نشانی کپی شد';setTimeout(()=>l.textContent='کپی نشانی',2000)};
+// تعداد: هر عددی از ۱ تا ۹۹۹، با رقم فارسی یا انگلیسی
+const latin=v=>v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''),cnt=$('#rsvp [name=c]');
+cnt.oninput=()=>{cnt.value=latin(cnt.value).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);cnt.setCustomValidity('')};
 $('#rsvp').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),y=f.get('s')=='y';
- if(RSVP_URL){const b=e.target.querySelector('.btn');b.disabled=true;b.textContent='در حال ثبت…';try{const j=await(await fetch(RSVP_URL,{method:'POST',body:new URLSearchParams({name:f.get('n'),count:f.get('c').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)),status:y?'yes':'no'})})).json();if(!j.ok)throw 0;e.target.classList.add('sent')}catch(_){b.textContent='ثبت نشد، دوباره بزنید'}b.disabled=false;return}
+ if(y&&!+latin(cnt.value)){cnt.setCustomValidity('تعداد نفرات را بنویسید');cnt.reportValidity();cnt.setCustomValidity('');return}
+ if(RSVP_URL){const b=e.target.querySelector('.btn');b.disabled=true;b.textContent='در حال ثبت…';try{const j=await(await fetch(RSVP_URL,{method:'POST',body:new URLSearchParams({name:f.get('n'),count:latin(f.get('c'))||'1',status:y?'yes':'no'})})).json();if(!j.ok)throw 0;e.target.classList.add('sent')}catch(_){b.textContent='ثبت نشد، دوباره بزنید'}b.disabled=false;return}
  const t=y?`سلام، ${f.get('n')} هستم. با کمال میل در جشن عروسی شرکت می‌کنم. تعداد: ${f.get('c')} نفر`:`سلام، ${f.get('n')} هستم. متأسفانه نمی‌توانم در جشن عروسی شرکت کنم. با آرزوی خوشبختی`;
  window.open(`https://wa.me/${RSVP_PHONE}?text=${encodeURIComponent(t)}`,'_blank')};
 
