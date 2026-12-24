@@ -217,7 +217,6 @@ form .btn{background:linear-gradient(#c81e44,#93102d);border:1.5px solid var(--g
     <svg class="venue" id="venue" viewBox="0 0 440 270" aria-hidden="true"></svg>
     <a class="plate btn" id="gmap" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>مسیریابی در گوگل مپ</a>
     <a class="plate btn" id="nmap" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.500l7.500 3L13.500 21z"/></svg>مسیریابی در نشان</a>
-    <a class="plate btn" id="snapp" href="https://app.snapp.taxi/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 16v-4l2.500-6h13L21 12v4zM3 12h18M5 16v2.500h2.500V16M16.500 16v2.500H19V16"/></svg><span>درخواست خودرو با اسنپ</span></a>
     <button class="plate btn" id="copy" type="button"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg><span>کپی نشانی</span></button>
   </section>
 
@@ -302,11 +301,11 @@ s+=`<path d="M0 230h440v40H0z" fill="#3a0c1c"/><path d="M196 230h48l44 40H152z" 
 [22,166,274,418].forEach(x=>s+=`<ellipse cx="${x}" cy="222" rx="13" ry="18" fill="#2f4a30"/><circle cx="${x-4}" cy="216" r="2.500" fill="#e48b9b"/><circle cx="${x+4}" cy="224" r="2.500" fill="#f6d9d2"/>`);$('#venue').innerHTML=s}
 
 // maps + copy
-const q=encodeURIComponent('تالار رویال پالاس حکیمیه تهران');
-$('#gmap').href='https://www.google.com/maps/search/?api=1&query='+q;
-$('#nmap').href='https://neshan.org/maps/search/'+q;
+// نقطهٔ دقیق «تالار تشریفات رویال پالاس» در نشان
+const HALL='35.743383,51.594906';
+$('#gmap').href='https://www.google.com/maps/dir/?api=1&destination='+HALL;
+$('#nmap').href='https://neshan.org/maps/routing/car/destination/'+HALL+'/poi_hash/029dfc55c704609ee734f42275b4bc86';
 $('#copy').onclick=async()=>{const t=CARD.hall+'، '+CARD.address,l=$('#copy span');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}l.textContent='نشانی کپی شد';setTimeout(()=>l.textContent='کپی نشانی',2000)};
-$('#snapp').onclick=()=>navigator.clipboard?.writeText(CARD.hall+'، '+CARD.address).catch(()=>{});
 $('#rsvp').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),y=f.get('s')=='y';
  if(RSVP_URL){const b=e.target.querySelector('.btn');b.disabled=true;b.textContent='در حال ثبت…';try{const j=await(await fetch(RSVP_URL,{method:'POST',body:new URLSearchParams({name:f.get('n'),count:y?f.get('c'):'0',status:y?'می‌آید':'نمی‌آید'})})).json();if(!j.ok)throw 0;e.target.classList.add('sent')}catch(_){b.textContent='ثبت نشد، دوباره بزنید'}b.disabled=false;return}
  const t=y?`سلام، ${f.get('n')} هستم. با کمال میل در جشن عروسی شرکت می‌کنم. تعداد: ${f.get('c')} نفر`:`سلام، ${f.get('n')} هستم. متأسفانه نمی‌توانم در جشن عروسی شرکت کنم. با آرزوی خوشبختی`;
